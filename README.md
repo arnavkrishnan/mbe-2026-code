@@ -1,8 +1,6 @@
 # mbe-2026-code
 
-Code for the paper *Bioaugmented remediation as an environmentally transmitted
-infection: Threshold dynamics and dosing control* by Arnav Krishnan, Mohan
-Parthasarathy and Padmanabhan Seshaiyer.
+Code for [arXiv:2612.12998](https://arxiv.org/abs/2612.12998).
 
 ## Setup
 
