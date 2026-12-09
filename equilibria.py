@@ -1,5 +1,5 @@
 """Endemic equilibria from G(lambda) = 1 and the eigenvalues of the Jacobian
-there (Sections 3.5 and 4.2, Table 5, Figure 5).
+there.
 
     python equilibria.py
 """
@@ -9,17 +9,15 @@ from scipy.optimize import brentq
 import model
 
 P = model.PARAMS
-LAMBDA_MAX = 1.0 - P["phi"]       # the exposure rate lambda lies in (0, 1 - phi)
+LAMBDA_MAX = 1.0 - P["phi"]
 
 
 def susceptible(lam, params=P):
-    """s(lambda) of (3.14) in dimensionless form."""
     A = model.exit_rate(params)
     return (1.0 - params["phi"] - lam) / (1.0 + lam * (params["phi"] + params["gamma"]) / (A * params["phi"]))
 
 
 def closure(toxicity_scale, params=P):
-    """The function G of (3.15); G(0) = R_0 and endemic equilibria solve G = 1."""
     p = model.scaled_params(toxicity_scale, params)
     A = model.exit_rate(p)
 
@@ -32,7 +30,6 @@ def closure(toxicity_scale, params=P):
 
 
 def exposure_root(toxicity_scale):
-    """lambda* with G(lambda*) = 1, or NaN when R_0 <= 1 (Theorem 3.7)."""
     G = closure(toxicity_scale)
     if G(0.0) <= 1.0:
         return np.nan
@@ -40,7 +37,6 @@ def exposure_root(toxicity_scale):
 
 
 def endemic_state(toxicity_scale):
-    """lambda* and the endemic equilibrium (s, i, rho, p, c)."""
     p = model.scaled_params(toxicity_scale)
     A = model.exit_rate(p)
     lam = exposure_root(toxicity_scale)
@@ -51,7 +47,6 @@ def endemic_state(toxicity_scale):
 
 
 def jacobian(x, params, h=1e-7):
-    """Central-difference Jacobian of the uncontrolled model at x."""
     J = np.empty((5, 5))
     for k in range(5):
         e = np.zeros(5)

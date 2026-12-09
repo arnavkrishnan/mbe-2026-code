@@ -1,3 +1,6 @@
+# Structural identifiability of the untreated model with outputs p and c.
+#
+#     julia --project=. structural_identifiability.jl
 using StructuralIdentifiability
 
 ode = @ODEmodel(

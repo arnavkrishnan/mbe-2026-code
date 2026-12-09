@@ -1,7 +1,5 @@
-"""Global sensitivity analysis (Section 5.1, Figure 7): total-order Sobol
-indices of the pollutant p and the toxin c at tau = 1, 2, ..., 40 for the
-untreated model, with the eight dimensionless parameters varied by +/-25%
-about baseline.
+"""Total-order Sobol indices of p and c over time, with the eight parameters
+varied by +/-25%.
 
     python sobol.py
 """
@@ -31,8 +29,6 @@ PROBLEM = {
 
 
 def daily_outputs(values):
-    """p and c at tau = 1, ..., DAYS. Each unit interval is integrated with
-    odeint (LSODA, default tolerances) from the state at the end of the last."""
     params = dict(zip(model.PARAM_ORDER, values))
 
     def rhs(y, t):

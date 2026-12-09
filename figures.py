@@ -1,11 +1,6 @@
-"""Draw Figures 2-9 of the manuscript into ./figures (vector PDF and 300-dpi PNG).
-Figure 1 is a diagram drawn in the LaTeX source.
+"""Draws the manuscript figures into figures/ as PDF and PNG.
 
-    python figures.py                       # all figures (under a minute)
-    python figures.py coupling sobol ...    # selected figures
-
-Figure 7 reads results/sobol.npz (sobol.py) and Figure 9 reads
-results/weight_sweep.json (control.py --robustness); the others are computed here.
+    python figures.py [figure names]
 """
 import json
 import sys
@@ -28,7 +23,6 @@ P = model.PARAMS
 
 
 def coupling():
-    """Figure 2: route contributions as the carrying capacity is scaled by kappa."""
     kappa = np.logspace(-3, 1, 400)
     r_p, r_p_free, r_c = model.routes_vs_capacity(kappa)
     bound = model.pollutant_bound(P)
@@ -50,7 +44,6 @@ def coupling():
 
 
 def baseline():
-    """Figure 3: untreated baseline trajectory and intoxicated biomass."""
     tau = simulate.TIME_GRID
     X, _ = simulate.solve()
     fig, axes = plt.subplots(1, 2, figsize=(fs.FULL, 2.7))
@@ -75,14 +68,12 @@ def baseline():
 
 
 def summarize(X):
-    """Peak and mean of i and the terminal states of a run on [0, 200] (Figures 4 and 6)."""
     i = X[:, 1]
     return {"peak_i": i.max(), "mean_i": np.trapezoid(i, simulate.TIME_GRID) / simulate.TAU_FINAL,
             "final_s": X[-1, 0], "final_r": X[-1, 2], "final_p": X[-1, 3], "final_c": X[-1, 4]}
 
 
 def sweep_figure(vals, Xs, labels, legend_title, xlabel, name, log_states, log_x):
-    """Figures 4 and 6: runs in (a, b), peak and mean of i in (c), terminal values in (d)."""
     tau = simulate.TIME_GRID
     colors = fs.sweep_colors(len(vals))
     floor = 1e-4
@@ -141,7 +132,6 @@ def sweep_figure(vals, Xs, labels, legend_title, xlabel, name, log_states, log_x
 
 
 def sweeps():
-    """Figure 4 (toxicity scale) and Figure 6 (constant dose)."""
     vals = np.array(simulate.TOXICITY_SCALES)
     Xs = [simulate.solve(model.scaled_params(k))[0] for k in vals]
     sweep_figure(vals, Xs, [rf"$\times{k:g}$" for k in vals], "Toxicity scale",
@@ -153,7 +143,6 @@ def sweeps():
 
 
 def gclosure():
-    """Figure 5: G(lambda) at three toxicity scales."""
     L = equilibria.LAMBDA_MAX
     lam = np.linspace(0.0, L - 1e-6, 2000)
     fig, ax = plt.subplots(figsize=(fs.NARROW, 3.0))
@@ -179,7 +168,6 @@ def gclosure():
 
 
 def sobol():
-    """Figure 7: total-order Sobol indices of p and c over time, from results/sobol.npz."""
     D = np.load(RESULTS / "sobol.npz")
     t = D["t"]
     symbols = [r"$\phi$", r"$\bar\gamma$", r"$\bar\mu$", r"$\phi_P$",
@@ -203,7 +191,6 @@ def sobol():
 
 
 def dosing():
-    """Figure 8: the computed schedule, objectives, states and running cost."""
     tau, umax, w = control.TIME_GRID, control.UMAX, control.weights(control.A4)
     res = control.sweep()
     X, u = res["X"], res["u"]
@@ -250,7 +237,6 @@ def dosing():
 
 
 def robustness():
-    """Figure 9: reduction relative to the best constant dose, from results/weight_sweep.json."""
     results = json.loads((RESULTS / "weight_sweep.json").read_text())
     fig, axes = plt.subplots(1, 2, figsize=(fs.FULL, 2.7), sharey=True)
     panels = ((results["by_a4"], "a4", r"Dose weight $a_4$ ($u_{\mathrm{max}}=1$)", control.A4),

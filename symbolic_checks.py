@@ -1,6 +1,4 @@
-"""Symbolic check (SymPy) of the next-generation computation of R_0 on the
-dimensional model (2.2): the spectral radius of F V^{-1} is R_P + R_C
-(Proposition 3.5).
+"""SymPy check that the next-generation matrix gives R_0 = R_P + R_C.
 
     python symbolic_checks.py
 """

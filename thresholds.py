@@ -1,5 +1,4 @@
-"""Closed-form threshold quantities at the baseline parameters: Sections 3.3,
-3.4 (Table 4), 3.6 (Remark 3.11), 4.2 and 4.3.
+"""Closed-form threshold quantities at the baseline parameters.
 
     python thresholds.py
 """
@@ -31,7 +30,7 @@ def main():
           f"{capacity(lambda rp, rpf, rc: rc - 1.0):.3f}, R_C = R_P at kappa = "
           f"{capacity(lambda rp, rpf, rc: rc - rp):.3f}")
 
-    phi_c_rc = r_c * P["phi_c"]            # R_C is proportional to 1 / phi_C
+    phi_c_rc = r_c * P["phi_c"]
     phi_c_r0 = brentq(lambda f: model.reproduction_number({**P, "phi_c": f}) - 1.0, 0.1, 100.0)
     print(f"  R_C < 1 needs phi_C > {phi_c_rc:.2f} (toxin half-life {np.log(2) / phi_c_rc:.2f}); "
           f"R_0 < 1 needs phi_C > {phi_c_r0:.1f}; baseline half-life {np.log(2) / P['phi_c']:.2f}")

@@ -1,8 +1,7 @@
-"""Practical identifiability (Section 5.2, Table 7): repeated least-squares fits
-of all eight parameters to noisy synthetic observations of p and c.
+"""Practical identifiability: least-squares fits of the eight parameters to
+noisy synthetic observations of p and c.
 
-    python identifiability.py          # summarize results/identifiability.csv
-    python identifiability.py --fit    # redo the 40 fits first (about 5 min)
+    python identifiability.py [--fit]
 """
 import sys
 from pathlib import Path
@@ -16,10 +15,10 @@ import model
 
 TRIALS = 40
 STARTS = 8
-NOISE = 0.05                      # multiplicative Gaussian noise
+NOISE = 0.05
 T_OBS = np.linspace(0.0, 40.0, 81)
-OBSERVED = [3, 4]                 # p and c
-BOUND = 0.5                       # parameters are fitted within +/-50% of baseline
+OBSERVED = [3, 4]
+BOUND = 0.5
 TRUTH = np.array([model.PARAMS[k] for k in model.PARAM_ORDER])
 LOWER, UPPER = (1 - BOUND) * TRUTH, (1 + BOUND) * TRUTH
 CACHE = Path(__file__).resolve().parent / "results" / "identifiability.csv"
@@ -35,14 +34,12 @@ def trajectory(values):
 
 def residuals(values, data):
     X = trajectory(values)
-    if X is None:                 # failed integration: a large constant residual
+    if X is None:
         return np.full(data.size, 1e3)
     return (X[:, OBSERVED].T - data).ravel()
 
 
 def fit_all():
-    """Fit each noisy data set from eight Sobol-sequence starting points and keep
-    the best fit. Returns the estimates, one row per trial."""
     rng = np.random.default_rng(0)
     starts = qmc.Sobol(d=TRUTH.size, scramble=True, seed=1)
     clean = trajectory(TRUTH)[:, OBSERVED].T

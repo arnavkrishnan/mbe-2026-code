@@ -1,9 +1,7 @@
-"""Dimensionless bioaugmentation model (Section 2.3), its reproduction numbers
-(Sections 3.2, 3.3 and 3.7), sensitivity indices (Section 3.4) and the
-costate equations of the optimal dosing problem (Section 6.1).
+"""Dimensionless model, its reproduction numbers, sensitivity indices and costate
+equations.
 
-State vector x = (s, i, rho, p, c): susceptible, intoxicated and resistant
-biomass, pollutant-equivalent concentration and toxin concentration.
+Imported by the other scripts.
 """
 import numpy as np
 
@@ -22,18 +20,15 @@ INITIAL_STATE = np.array([0.2, 0.0, 0.0, 1.0, 0.0])
 
 
 def scaled_params(toxicity_scale, params=PARAMS):
-    """Multiply b_P and b_C by a common factor (equivalent to scaling beta_0)."""
     return {**params, "b_p": params["b_p"] * toxicity_scale,
             "b_c": params["b_c"] * toxicity_scale}
 
 
 def exit_rate(params):
-    """A = gamma + mu + phi, the rate of leaving the intoxicated class."""
     return params["gamma"] + params["mu"] + params["phi"]
 
 
 def state_rhs(x, u, params):
-    """Right-hand side of the dimensionless model (2.5) with dose u."""
     s, i, rho, p, c = x
     exposure = params["b_p"] * p + params["b_c"] * c
     return np.array([
@@ -46,8 +41,6 @@ def state_rhs(x, u, params):
 
 
 def disease_free_state(params, u=0.0):
-    """Susceptible and resistant biomass (s0, rho0) of the disease-free
-    equilibrium under a constant dose u (Section 4.3); zero for u >= 1 - phi."""
     phi = params["phi"]
     if u >= 1.0 - phi:
         return 0.0, 0.0
@@ -56,8 +49,6 @@ def disease_free_state(params, u=0.0):
 
 
 def route_numbers(params, u=0.0):
-    """Pollutant and toxin contributions (R_P, R_C) to the controlled
-    reproduction number R_u of (4.2); u = 0 gives R_0 = R_P + R_C."""
     s0, rho0 = disease_free_state(params, u)
     A = exit_rate(params)
     r_p = s0 * params["b_p"] / (A * (params["eta"] * (s0 + rho0) + params["phi_p"]))
@@ -66,24 +57,19 @@ def route_numbers(params, u=0.0):
 
 
 def reproduction_number(params, u=0.0):
-    """R_0 (u = 0) or the controlled reproduction number R_u."""
     return sum(route_numbers(params, u))
 
 
 def uptake_fraction(params):
-    """theta of (3.8): share of pollutant removal at E_1 due to the degraders."""
     s0 = 1.0 - params["phi"]
     return params["eta"] * s0 / (params["eta"] * s0 + params["phi_p"])
 
 
 def pollutant_bound(params):
-    """Bound b_P / (A eta) on R_P for every carrying capacity (Proposition 3.6)."""
     return params["b_p"] / (exit_rate(params) * params["eta"])
 
 
 def routes_vs_capacity(kappa, params=PARAMS):
-    """R_P, R_P without uptake, and R_C when the carrying capacity is scaled by
-    kappa with all dimensional rates fixed (Figure 2)."""
     s0 = 1.0 - params["phi"]
     A = exit_rate(params)
     r_p = kappa * params["b_p"] * s0 / (A * (kappa * params["eta"] * s0 + params["phi_p"]))
@@ -93,8 +79,6 @@ def routes_vs_capacity(kappa, params=PARAMS):
 
 
 def sensitivity_indices(params):
-    """Normalized forward sensitivity indices of R_0 with respect to the
-    dimensional parameters (Table 4), evaluated from dimensionless values."""
     r_p, r_c = route_numbers(params)
     r0 = r_p + r_c
     A = exit_rate(params)
@@ -116,7 +100,6 @@ def sensitivity_indices(params):
 
 
 def costate_rhs(x, psi, u, params, weights):
-    """Costate equations (6.3): d psi / d tau = -dH/dx with H = L + psi . f."""
     s, i, rho, p, c = x
     ps, pi, pr, pp, pc = psi
     exposure = params["b_p"] * p + params["b_c"] * c
@@ -133,5 +116,4 @@ def costate_rhs(x, psi, u, params, weights):
 
 
 def unconstrained_control(X, Psi, weights):
-    """Minimizer of H in u before the box constraint, s (psi_s - psi_rho) / a_4 (6.4)."""
     return X[:, 0] * (Psi[:, 0] - Psi[:, 2]) / weights[3]

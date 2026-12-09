@@ -1,4 +1,7 @@
-"""Shared plot style for the manuscript figures (figures.py)."""
+"""Shared plot style for the figures.
+
+Imported by figures.py.
+"""
 import matplotlib
 
 matplotlib.use("Agg")
@@ -95,11 +98,9 @@ def finish(ax, xgrid=True):
 
 
 def save(fig, path):
-    """Save an RGB PNG at DPI and a vector PDF. The PNG is drawn first: the PDF
-    pass can shift the constrained layout of figure-level legends (Figure 7)."""
     png = path.with_suffix(".png")
     fig.savefig(png, dpi=DPI)
     fig.savefig(path.with_suffix(".pdf"))
     plt.close(fig)
-    Image.open(png).convert("RGB").save(png, dpi=(DPI, DPI))   # AIMS asks for RGB figures
+    Image.open(png).convert("RGB").save(png, dpi=(DPI, DPI))
     print("wrote", path.name + ".pdf/.png")

@@ -1,9 +1,7 @@
-"""Dosing control (Section 6): the forward-backward sweep for the optimality
-system (6.3)-(6.4), comparison with the best constant dose (Section 6.2) and
-the robustness sweep over a_4 and u_max (Figure 9).
+"""Optimal dosing by the forward-backward sweep, compared with the best constant
+dose and swept over a_4 and u_max.
 
-    python control.py                 # Section 6.2; Figure 9 from results/weight_sweep.json
-    python control.py --robustness    # also recompute results/weight_sweep.json (about 5 min)
+    python control.py [--robustness]
 """
 import json
 import sys
@@ -15,9 +13,9 @@ from scipy.optimize import minimize_scalar
 import model
 
 P = model.PARAMS
-TIME_GRID = np.linspace(0.0, 40.0, 801)       # tau_f = 40, 801 nodes
-A4, UMAX = 0.5, 1.0                           # baseline dose weight and cap (Table 3)
-RELAX = (0.2, 0.05)                           # update weights, the second used if the first fails
+TIME_GRID = np.linspace(0.0, 40.0, 801)
+A4, UMAX = 0.5, 1.0
+RELAX = (0.2, 0.05)
 TOL = 1e-6
 A4_VALUES = [0.05, 0.1, 0.25, 0.5, 1, 2, 4, 8, 16]
 CAP_VALUES = [0.2, 0.4, 0.6, 0.8, 1, 1.5, 2, 3, 4]
@@ -25,12 +23,10 @@ CACHE = Path(__file__).resolve().parent / "results" / "weight_sweep.json"
 
 
 def weights(a4):
-    """(a_1, a_2, a_3, a_4) of the objective (6.2)."""
     return (1.0, 1.0, 1.0, float(a4))
 
 
 def rk4_forward(u, tau=TIME_GRID):
-    """Classical RK4 for the states; u is given on the nodes of tau."""
     X = np.zeros((tau.size, 5))
     X[0] = model.INITIAL_STATE
     f = model.state_rhs
@@ -46,7 +42,6 @@ def rk4_forward(u, tau=TIME_GRID):
 
 
 def rk4_backward(X, u, w, tau=TIME_GRID):
-    """Classical RK4 for the costates, backward from psi(tau_f) = 0."""
     def g(x, psi, uk):
         return model.costate_rhs(x, psi, uk, P, w)
 
@@ -63,14 +58,10 @@ def rk4_backward(X, u, w, tau=TIME_GRID):
 
 
 def objective(X, u, w, tau=TIME_GRID):
-    """The objective (6.2), by the trapezoidal rule."""
     return np.trapezoid(w[0] * X[:, 1] + w[1] * X[:, 3] + w[2] * X[:, 4] + 0.5 * w[3] * u**2, tau)
 
 
 def sweep(a4=A4, umax=UMAX, itmax=2000):
-    """Forward-backward sweep from u = 0. Each update takes a convex combination
-    with weight `relax` on the control from (6.4); if the sweep does not reach
-    the tolerance, it is repeated with the next weight in RELAX."""
     w = weights(a4)
     for relax in RELAX:
         u = np.zeros_like(TIME_GRID)
@@ -95,7 +86,6 @@ def constant_objective(c, a4=A4):
 
 
 def best_constant(a4=A4, umax=UMAX):
-    """Best constant dose on [0, u_max] and its objective."""
     res = minimize_scalar(constant_objective, bounds=(0.0, umax), args=(a4,),
                           method="bounded", options={"xatol": 1e-6})
     candidates = [(res.x, res.fun), (umax, constant_objective(umax, a4)),
@@ -104,7 +94,6 @@ def best_constant(a4=A4, umax=UMAX):
 
 
 def compare(a4, umax):
-    """Reduction (%) of the computed schedule relative to the best constant dose."""
     res = sweep(a4, umax)
     u_c, J_c = best_constant(a4, umax)
     return {"a4": a4, "umax": umax, "J": res["J"], "iters": res["iterations"],
@@ -113,7 +102,6 @@ def compare(a4, umax):
 
 
 def robustness():
-    """Figure 9: the comparison for each a_4 (u_max = 1) and each u_max (a_4 = 0.5)."""
     results = {"baseline": compare(A4, UMAX),
                "by_a4": [compare(a4, UMAX) for a4 in A4_VALUES],
                "by_cap": [compare(A4, cap) for cap in CAP_VALUES]}
