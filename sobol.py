@@ -3,7 +3,7 @@ indices of the pollutant p and the toxin c at tau = 1, 2, ..., 40 for the
 untreated model, with the eight dimensionless parameters varied by +/-25%
 about baseline.
 
-    python sobol.py        # 18,432 simulations in parallel; writes results/sobol.npz
+    python sobol.py
 """
 import warnings
 from concurrent.futures import ProcessPoolExecutor
@@ -20,7 +20,7 @@ DAYS = 40
 POINTS_PER_DAY = 101
 BASE_SAMPLES = 2**10
 SPREAD = 0.25
-OUTPUTS = {"P": 3, "C": 4}        # output name and state index
+OUTPUTS = {"P": 3, "C": 4}
 OUT = Path(__file__).resolve().parent / "results" / "sobol.npz"
 PROBLEM = {
     "num_vars": len(model.PARAM_ORDER),
@@ -47,9 +47,6 @@ def daily_outputs(values):
 
 
 def main():
-    # Saltelli's scheme as used in the paper. SALib recommends SALib.sample.sobol
-    # instead, but that generator gives different samples, so the published
-    # indices are reproduced with the original one.
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
         X = saltelli.sample(PROBLEM, BASE_SAMPLES)

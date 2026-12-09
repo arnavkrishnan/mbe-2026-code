@@ -1,8 +1,3 @@
-# Structural identifiability of the untreated dimensionless model with outputs
-# p and c (Section 5.2). The initial state is treated as unknown.
-#
-#     julia --project=. -e 'using Pkg; Pkg.instantiate()'    # once
-#     julia --project=. structural_identifiability.jl
 using StructuralIdentifiability
 
 ode = @ODEmodel(
@@ -15,6 +10,6 @@ ode = @ODEmodel(
     y2(t) = c(t)
 )
 
-for (name, verdict) in assess_identifiability(ode)    # default probability 0.99
+for (name, verdict) in assess_identifiability(ode)
     println(rpad(string(name), 8), " => ", verdict)
 end

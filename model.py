@@ -7,16 +7,15 @@ biomass, pollutant-equivalent concentration and toxin concentration.
 """
 import numpy as np
 
-# Baseline dimensionless parameters (Table 3).
 PARAMS = {
-    "phi": 0.05,     # baseline cell death
-    "gamma": 0.10,   # repair, I -> R
-    "mu": 0.40,      # lysis of intoxicated cells
-    "phi_p": 0.02,   # abiotic pollutant decay
-    "phi_c": 0.10,   # abiotic toxin decay
-    "b_p": 0.50,     # pollutant toxicity coupling
-    "b_c": 1.50,     # toxin toxicity coupling
-    "eta": 1.20,     # biological degradation
+    "phi": 0.05,
+    "gamma": 0.10,
+    "mu": 0.40,
+    "phi_p": 0.02,
+    "phi_c": 0.10,
+    "b_p": 0.50,
+    "b_c": 1.50,
+    "eta": 1.20,
 }
 PARAM_ORDER = list(PARAMS)
 INITIAL_STATE = np.array([0.2, 0.0, 0.0, 1.0, 0.0])
@@ -100,7 +99,6 @@ def sensitivity_indices(params):
     r0 = r_p + r_c
     A = exit_rate(params)
     theta = uptake_fraction(params)
-    # r - delta and delta enter through phi = delta / r: delta / (r - delta) = phi / (1 - phi)
     ratio = params["phi"] / (1.0 - params["phi"])
     k = (1.0 - theta) * r_p / r0 + r_c / r0
     return {
