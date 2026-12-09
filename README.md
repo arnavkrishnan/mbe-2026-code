@@ -48,7 +48,3 @@ julia --project=. structural_identifiability.jl
 
 Please cite the paper (see `CITATION.cff`). This code is archived on Zenodo at
 [10.5281/zenodo.24664795](https://doi.org/10.5281/zenodo.24664795).
-
-## License
-
-MIT
